@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>오행첩 · 사주와 오행</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="lunar-data.js"></script>
+  <script defer src="calendar.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#birth-form">입력 양식으로 건너뛰기</a>
+  <header class="masthead">
+    <div class="container">
+      <div class="topbar">
+        <div class="brand"><span class="seal" aria-hidden="true">五</span> 오행첩</div>
+        <a href="#method">계산 기준 <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">사주 명식 · 오행 · 일주</p>
+          <h1>태어난 때를<br>네 기둥으로 읽다</h1>
+          <p>생년월일시를 간지로 살펴보고,<br>오행과 일주에 담긴 전통적 해석을 만나보세요.</p>
+        </div>
+        <div class="orbit" aria-hidden="true">
+          <div class="orbit-inner"></div>
+          <span class="orbit-center">五行</span>
+          <span class="orbit-token orbit-wood">木</span>
+          <span class="orbit-token orbit-fire">火</span>
+          <span class="orbit-token orbit-earth">土</span>
+          <span class="orbit-token orbit-metal">金</span>
+          <span class="orbit-token orbit-water">水</span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <div class="workspace">
+      <section class="panel entry" aria-labelledby="entry-title">
+        <h2 id="entry-title">출생 정보</h2>
+        <p class="intro">알고 있는 정보를 입력해 주세요.</p>
+        <noscript><p class="notice">명식을 계산하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+        <form id="birth-form" autocomplete="off" novalidate>
+          <div class="field">
+            <label for="name">이름 <span class="muted">(선택)</span></label>
+            <input id="name" type="text" placeholder="이름 또는 별명" maxlength="40">
+          </div>
+          <div class="field">
+            <label for="gender">성별</label>
+            <select id="gender" aria-describedby="gender-help">
+              <option value="">선택 안 함</option>
+              <option value="female">여성</option>
+              <option value="male">남성</option>
+              <option value="other">그 외</option>
+            </select>
+            <small id="gender-help">성별은 명식 계산에 영향을 주지 않습니다.</small>
+          </div>
+          <fieldset class="field">
+            <legend>달력 유형</legend>
+            <div class="segments">
+              <label><input type="radio" name="calendar" value="solar" checked>양력</label>
+              <label><input type="radio" name="calendar" value="lunar">음력</label>
+            </div>
+            <label id="leap-field" class="check" hidden><input type="checkbox" id="leap" disabled> 윤달 <span class="muted">해당하는 경우 선택</span></label>
+          </fieldset>
+          <fieldset class="field" aria-describedby="range-help">
+            <legend>생년월일</legend>
+            <div class="date-fields">
+              <label><span>연도</span><input id="year" type="text" inputmode="numeric" maxlength="4" placeholder="예 1990" required></label>
+              <label><span>월</span><input id="month" type="text" inputmode="numeric" maxlength="2" placeholder="1–12" required></label>
+              <label><span>일</span><input id="day" type="text" inputmode="numeric" maxlength="2" placeholder="1–31" required></label>
+            </div>
+            <small id="range-help">양력 1962.01.01 ~ 2050.12.31</small>
+          </fieldset>
+          <fieldset class="field">
+            <legend>태어난 시간 <span class="muted">한국 표준시</span></legend>
+            <div class="time-fields">
+              <label><span>시</span><input id="hour" type="text" inputmode="numeric" maxlength="2" placeholder="0–23" required></label>
+              <label><span>분</span><input id="minute" type="text" inputmode="numeric" maxlength="2" placeholder="0–59" required></label>
+            </div>
+            <label class="check"><input type="checkbox" id="unknown"> 시간 모름</label>
+          </fieldset>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <div class="actions">
+            <button class="primary" type="submit">명식 펼치기 <span aria-hidden="true">→</span></button>
+            <button class="secondary" type="reset">초기화</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel results" aria-labelledby="result-title">
+        <div class="result-top">
+          <h2 id="result-title" tabindex="-1">사주 명식</h2>
+          <p id="result-summary" class="intro">출생 정보를 입력하면 네 기둥을 읽을 수 있어요.</p>
+        </div>
+        <div class="pillars" id="pillars">
+          <div class="pillar" id="pillar-year"><h3>연주 <span lang="zh-Hant">年柱</span></h3><div class="pillar-value"></div></div>
+          <div class="pillar" id="pillar-month"><h3>월주 <span lang="zh-Hant">月柱</span></h3><div class="pillar-value"></div></div>
+          <div class="pillar day-pillar" id="pillar-day"><h3>일주 <span lang="zh-Hant">日柱</span></h3><div class="pillar-value"></div></div>
+          <div class="pillar" id="pillar-hour"><h3>시주 <span lang="zh-Hant">時柱</span></h3><div class="pillar-value"></div></div>
+        </div>
+        <p id="result-notice" class="notice" hidden></p>
+        <div id="result-data" hidden>
+          <section class="elements" aria-labelledby="elements-title">
+            <h3 id="elements-title">오행 분포</h3>
+            <p id="count-summary" class="muted"></p>
+            <ul id="element-list" aria-label="오행별 글자 수"></ul>
+          </section>
+          <section class="reading" aria-labelledby="reading-title">
+            <h3 id="reading-title">일주로 읽는 기질과 습성</h3>
+            <p id="day-reading"></p>
+            <p id="element-reading"></p>
+          </section>
+        </div>
+        <p class="reading-note"><span aria-hidden="true">◇</span> 명리는 전통적 해석이며, 검증된 성격 진단이 아닙니다.</p>
+      </section>
+    </div>
+    <details id="method">
+      <summary>계산 기준과 지원 범위</summary>
+      <dl>
+        <dt>달력</dt>
+        <dd>양력은 그레고리력 1962.01.01~2050.12.31입니다. 한국 음력은 1962년 평달 1월 1일부터 2050년 평달 11월 18일까지 지원합니다. 달력 자료의 월 길이를 적용하며, 윤달은 직접 선택해야 합니다.</dd>
+        <dt>절기</dt>
+        <dd>입춘에 연주가, 12개 절입에 월주가 바뀝니다. 절입은 태양 황경 근사식으로 구합니다. 입력 시각의 전후 2시간이 근사 경계에 걸리면 해당 기둥을 미확정으로 표시합니다. 시간을 모르면 하루 전체에 같은 여유를 적용합니다. 2시간은 표시를 위한 여유 구간이며 오차 보증 범위는 아닙니다.</dd>
+        <dt>일주와 자시</dt>
+        <dd>입력은 UTC+09:00 기준입니다. 출생지, 진태양시, 역사적 표준시와 서머타임은 보정하지 않습니다. 일주는 자정에 바뀝니다. 자시는 23:00~00:59이며, 23시대의 시주는 그날 일간을 사용합니다. 자시의 일주를 23시에 바꾸는 관례와 결과가 다를 수 있습니다.</dd>
+        <dt>오행과 해석</dt>
+        <dd>확정된 천간과 지지의 대표 오행을 한 글자씩 셉니다. 지장간, 계절 가중치, 용신, 대운은 계산하지 않습니다. 빈도는 강약이나 결핍의 판정에 쓰지 않습니다. 시간 미상일 때는 시주를 제외합니다.</dd>
+      </dl>
+    </details>
+  </main>
+  <footer class="container footer">입력 정보는 이 브라우저에서만 처리하며 전송하거나 자동 저장하지 않습니다.</footer>
+</body>
+</html>
